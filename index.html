@@ -106,17 +106,16 @@
 </div>
 <script>
 (function () {
-  // ===== 只需修改這裡：四個版本的問卷網址 =====
-  // A＝一般會員；B＝會員＋首購 30% 折扣
-  // 1＝PSE 低機敏區塊先；2＝高機敏區塊先
+  // ===== 只需修改這裡：四份表單的網址 =====
+  // 各表單對應的實驗條件記在研究工作區，不寫在這個公開頁面。
   // 前測與正式施測共用同一組表單，資料由研究者自行區分。
   var ARMS = [
-    { id: "A1", url: "https://forms.gle/EU5Tp4GkbNG5aQiw8" },
-    { id: "A2", url: "https://forms.gle/ZH3SAWgNZEhre3v79" },
-    { id: "B1", url: "https://forms.gle/1RVSyJoyWXGeY8ud9" },
-    { id: "B2", url: "https://forms.gle/ZdnfRCtEg2ZrCX5T9" }
+    { id: "A", url: "https://forms.gle/DRteXfs1gva9cooUA" },
+    { id: "B", url: "https://forms.gle/G7aDH4vStNMUZju29" },
+    { id: "C", url: "https://forms.gle/WtJ4t4dbnWZJhTrT7" },
+    { id: "D", url: "https://forms.gle/DAraYYYtEK1yjEQN9" }
   ];
-  var KEY = "survey_arm_v2";   // 改版需要重新分派時，把 v2 改成 v3
+  var KEY = "survey_arm_v3";   // 表單改版需要重新分派時，把 v3 改成 v4
   var DELAY = 2000;            // 動畫開始後多久跳轉（毫秒）；校徽解碼完成才開始計時
 
   var arm = null;
