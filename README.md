@@ -13,7 +13,7 @@
 ## 運作方式
 
 1. 開啟頁面時，用 `crypto.getRandomValues`（無法使用時退回 `Math.random`）等機率抽出 4 份表單之一（2³² 可被 4 整除，機率相等）。
-2. 抽到的版本存在瀏覽器 `localStorage`（key：`survey_arm_v3`）。同一瀏覽器重新整理或再點連結，一律導回同一份。無法使用 `localStorage`（私密模式等）時不報錯，直接隨機。
+2. 抽到的版本存在瀏覽器 `localStorage`（key：`survey_arm_v4`）。同一瀏覽器重新整理或再點連結，一律導回同一份。無法使用 `localStorage`（私密模式等）時不報錯，直接隨機。
 3. 播放約 2 秒的進場動畫後用 `location.replace` 跳轉；動畫期間不會等待也不影響分派。校徽在跳轉前一直顯示，網路慢時不會先變空白。若 3 秒後仍在此頁，會出現「點此繼續」備援連結。
 4. **不蒐集任何資料**：沒有分析工具、追蹤碼、Cookie、外部字型或外部腳本，頁面不送出任何請求（只讀取同網站的圖檔）。`noindex, nofollow` 與 `no-referrer` 已設定。
 
@@ -31,7 +31,7 @@
 ## 常用修改（都在 `index.html`）
 
 - **換表單網址**：改 `<script>` 最上方的 `ARMS`。
-- **重新分派所有人**（例如表單改版）：把 `KEY` 的 `survey_arm_v3` 改成 `v4`。
+- **重新分派所有人**（例如表單改版）：把 `KEY` 的 `survey_arm_v4` 改成 `v5`。
 - **動畫長度**：`DELAY`（毫秒，預設 2000）。
 - **網站名稱／預覽圖**：`<title>` 與 `og:`、`twitter:` 標籤；預覽圖是 `og.png`。更換網域時，`og:url`、`og:image`、`twitter:image` 的絕對網址要一併改。
 - 改完 push 到 `main`，Pages 約 1 分鐘內更新。LINE、Facebook 會快取連結預覽，更換預覽圖後需用各平台的除錯工具重新抓取。
