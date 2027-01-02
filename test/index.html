@@ -72,7 +72,7 @@
   .msg .fallback.show { pointer-events: auto; }
   .msg a { color: #8ab4f8; }
 
-  /* App 內建瀏覽器（IG、FB、LINE）的提示畫面：先請對方改用外部瀏覽器，尚未分派 */
+  /* App 內建瀏覽器（IG、FB、LINE）的提示畫面：自動開啟外部瀏覽器沒成功時才出現，尚未分派 */
   .gate { display: none; }
   .gated { overflow: auto; }
   .gated .stage, .gated .msg { display: none; }
@@ -95,7 +95,6 @@
   .gate .btn.main { border-color: transparent; background: var(--accent); color: #0b1830; }
   .gate .btn.main:active { background: var(--accent); opacity: .8; }
   .gate .hint { margin-top: 16px; font-size: 14px; }
-  .gated:not(.counting) .gate .bar { visibility: hidden; }
   .gate .skip { margin-top: 8px; font-size: 14px; }
   .gate .skip button {
     min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--accent); font: inherit;
@@ -107,8 +106,6 @@
   .bar { display: block; width: 120px; height: 3px; margin: 12px auto 0; border-radius: 2px; overflow: hidden; background: rgba(168, 199, 250, .2); }
   .bar i { display: block; height: 100%; background: #a8c7fa; transform: scaleX(0); transform-origin: left; }
   .go .msg .bar i { animation: fill 1.4s linear both; }
-  .gate .bar { margin-top: 16px; }
-  .gated.counting .gate .bar i { animation: fill 5s linear both; }   /* 和 AUTO 同長 */
   @keyframes fill { to { transform: scaleX(1); } }
 
   /* 進場：校徽放大淡入，同心圓由內向外依序展開 */
@@ -141,8 +138,7 @@
   <h1>請用瀏覽器開啟問卷</h1>
   <p>在這個 App 裡，可能無法登入 Google，或看不到圖片。</p>
   <a class="btn main" id="open" href="#">用 Chrome 開啟</a>
-  <span class="bar" aria-hidden="true"><i></i></span>
-  <p class="hint" id="hint">沒有跳轉？請點畫面角落的選單，選「在瀏覽器開啟」。</p>
+  <p class="hint" id="hint">按了沒反應？請點畫面角落的選單，選「在瀏覽器開啟」。</p>
   <p class="skip"><button id="skip" type="button">仍要在這裡填寫</button></p>
 </main>
 <div class="stage" aria-hidden="true">
@@ -169,13 +165,13 @@
   var KEY = "survey_arm_test";    // 表單改版需要重新分派時，把 v4 改成 v5
   var DELAY = 1400;            // 動畫開始後多久跳轉（毫秒）；校徽解碼完成才開始計時
 
-  // IG、FB（含 Messenger）、Threads、LINE 的內建瀏覽器：登入與圖片可能有問題，先提示改用外部瀏覽器。
-  // 提示期間不分派，等對方到外部瀏覽器（或選擇留在這裡）才抽版本，避免同一人抽到兩個版本。
+  // IG、FB（含 Messenger）、Threads、LINE 的內建瀏覽器：登入與圖片可能有問題，直接改用外部瀏覽器開啟。
+  // 在 App 裡不分派，到了外部瀏覽器（或對方選擇留在這裡）才抽版本，避免同一人抽到兩個版本。
   var ua = navigator.userAgent || "";
   var inLine = /\bLine\//.test(ua);
   var inApp = inLine || /Instagram|FBAN|FBAV|FB_IAB|Barcelona/.test(ua);
 
-  function run() {
+  function run(direct) {
   var arm = null;
   // 同一瀏覽器重新整理或再次點連結時，維持原分派，避免同一人看到兩個版本
   try {
@@ -193,6 +189,8 @@
     arm = ARMS[r % ARMS.length];   // 2^32 可被 4 整除，四版機率完全相等
     try { window.localStorage.setItem(KEY, arm.id); } catch (e) {}
   }
+
+  if (direct) { window.location.replace(arm.url); return; }
 
   // 分派在頁面一開始就完成並記住；之後的動畫只影響呈現，不影響分派
   var body = document.body;
@@ -225,31 +223,30 @@
   });
   }
 
-  if (!inApp) { run(); return; }
+  // go=1：剛從 App 轉出來，動畫已經看過，分派後直接進問卷
+  if (!inApp) { run(/[?&]go=1/.test(window.location.search)); return; }
 
   var byId = function (id) { return document.getElementById(id); };
   var page = window.location.origin + window.location.pathname;
-  var bare = page.replace(/^https?:\/\//, "");
+  var bare = page.replace(/^https?:\/\//, "") + "?go=1";
   var isIOS = /iPhone|iPad|iPod/.test(ua);
   // Android 叫出 Chrome；iPhone 不一定裝了 Chrome，改叫出內建的 Safari
-  var label = isIOS ? "用 Safari 開啟" : "用 Chrome 開啟";
   var target = isIOS ? "x-safari-https://" + bare
                      : "intent://" + bare + "#Intent;scheme=https;package=com.android.chrome;end";
-  var AUTO = 5000;   // 停留多久自動嘗試開啟外部瀏覽器（毫秒）；改了要一併改 .counting 的動畫秒數
   byId("open").href = target;
-  byId("open").textContent = label;
-  document.body.classList.add("gated", "counting");
+  byId("open").textContent = isIOS ? "用 Safari 開啟" : "用 Chrome 開啟";
 
-  var timer = setTimeout(function () { stop(); window.location.href = target; }, AUTO);
-  function stop() { clearTimeout(timer); document.body.classList.remove("counting"); }
-  byId("open").addEventListener("click", stop);
-  // 已經切到外部瀏覽器（此頁被蓋住）就取消自動開啟，避免重複開啟
-  document.addEventListener("visibilitychange", function () { if (document.hidden) { stop(); } });
-  byId("skip").onclick = function () { stop(); document.body.classList.remove("gated"); run(); };
+  // 播放原本的動畫，同時開啟外部瀏覽器；過了 WAIT 還在這裡，才顯示說明與按鈕
+  var WAIT = 2500;
+  document.body.classList.add("go");
+  var timer = setTimeout(function () { document.body.classList.add("gated"); }, WAIT);
+  byId("skip").onclick = function () { clearTimeout(timer); document.body.classList.remove("gated", "go"); run(); };
 
-  // LINE 支援用這個參數改在外部瀏覽器開啟；帶過一次仍留在 LINE 就停在提示畫面，不重複跳
+  // LINE 支援用網址參數改在外部瀏覽器開啟；帶過一次仍留在 LINE，就和其他 App 用同一種方式
   if (inLine && !/[?&]openExternalBrowser=1/.test(window.location.search)) {
-    window.location.replace(page + "?openExternalBrowser=1");
+    window.location.replace(page + "?openExternalBrowser=1&go=1");
+  } else {
+    window.location.href = target;
   }
 })();
 </script>
