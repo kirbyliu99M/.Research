@@ -25,13 +25,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="《 會員行銷與個人資料提供研究 》碩士論文問卷">
 <meta name="twitter:image" content="https://thesis-survey.kirby-fivesenses.com/og.png">
-<script>document.documentElement.className = "js";</script>
+<script>
+  // 從 App 轉出來的（go=1，且不在 App 裡）：整頁留白，直接進問卷，不閃出動畫畫面
+  (function (d) {
+    var direct = /[?&]go=1/.test(location.search) && !/\bLine\/|Instagram|FBAN|FBAV|FB_IAB|Barcelona/.test(navigator.userAgent);
+    d.className = direct ? "js direct" : "js";
+    if (direct) { document.querySelector('meta[name="theme-color"]').content = "#ffffff"; }
+  })(document.documentElement);
+</script>
 <style>
   :root {
     --d: clamp(120px, 34vmin, 220px);   /* 校徽圓盤直徑 */
     --ease: cubic-bezier(.22, 1, .36, 1);
   }
   html { background: #0f1a2d; }
+  html.direct { background: #fff; color-scheme: light; }
+  .direct body { background: none; visibility: hidden; }
   body {
     margin: 0; min-height: 100vh; min-height: 100dvh; overflow: hidden;
     display: flex; align-items: center; justify-content: center; position: relative;
@@ -105,6 +114,8 @@
   /* 跳轉進度：和 DELAY 同長，讓人知道還在進行 */
   .bar { display: block; width: 120px; height: 3px; margin: 12px auto 0; border-radius: 2px; overflow: hidden; background: rgba(168, 199, 250, .2); }
   .bar i { display: block; height: 100%; background: #a8c7fa; transform: scaleX(0); transform-origin: left; }
+  .js .msg .bar { opacity: 0; }
+  .go .msg .bar { opacity: 1; }
   .go .msg .bar i { animation: fill 1.4s linear both; }
   @keyframes fill { to { transform: scaleX(1); } }
 
@@ -190,7 +201,16 @@
     try { window.localStorage.setItem(KEY, arm.id); } catch (e) {}
   }
 
-  if (direct) { window.location.replace(arm.url); return; }
+  if (direct) {
+    document.getElementById("go").href = arm.url;
+    window.location.replace(arm.url);
+    // 網路太慢還沒換頁時，才顯示備援連結
+    setTimeout(function () {
+      document.documentElement.classList.remove("direct");
+      document.getElementById("fallback").classList.add("show");
+    }, 8000);
+    return;
+  }
 
   // 分派在頁面一開始就完成並記住；之後的動畫只影響呈現，不影響分派
   var body = document.body;
@@ -240,7 +260,11 @@
   var WAIT = 2500;
   document.body.classList.add("go");
   var timer = setTimeout(function () { document.body.classList.add("gated"); }, WAIT);
-  byId("skip").onclick = function () { clearTimeout(timer); document.body.classList.remove("gated", "go"); run(); };
+  // 已經切到外部瀏覽器：立刻收掉動畫，回到 App 時只看到靜止的說明
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && inApp && document.body.classList.contains("go")) { clearTimeout(timer); document.body.classList.add("gated"); }
+  });
+  byId("skip").onclick = function () { clearTimeout(timer); document.body.classList.remove("gated", "go"); inApp = false; run(); };
 
   // LINE 支援用網址參數改在外部瀏覽器開啟；帶過一次仍留在 LINE，就和其他 App 用同一種方式
   if (inLine && !/[?&]openExternalBrowser=1/.test(window.location.search)) {
