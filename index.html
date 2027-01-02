@@ -25,13 +25,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="《 會員行銷與個人資料提供研究 》碩士論文問卷">
 <meta name="twitter:image" content="https://thesis-survey.kirby-fivesenses.com/og.png">
-<script>document.documentElement.className = "js";</script>
+<script>
+  // 從 App 轉出來的（go=1，且不在 App 裡）：整頁留白，直接進問卷，不閃出動畫畫面
+  (function (d) {
+    var direct = /[?&]go=1/.test(location.search) && !/\bLine\/|Instagram|FBAN|FBAV|FB_IAB|Barcelona/.test(navigator.userAgent);
+    d.className = direct ? "js direct" : "js";
+    if (direct) { document.querySelector('meta[name="theme-color"]').content = "#ffffff"; }
+  })(document.documentElement);
+</script>
 <style>
   :root {
     --d: clamp(120px, 34vmin, 220px);   /* 校徽圓盤直徑 */
     --ease: cubic-bezier(.22, 1, .36, 1);
   }
   html { background: #0f1a2d; }
+  html.direct { background: #fff; color-scheme: light; }
+  .direct body { background: none; visibility: hidden; }
   body {
     margin: 0; min-height: 100vh; min-height: 100dvh; overflow: hidden;
     display: flex; align-items: center; justify-content: center; position: relative;
@@ -65,12 +74,50 @@
   .msg {
     position: absolute; left: 0; right: 0; text-align: center; line-height: 1.8;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 9vh);
-    font-size: 14px; letter-spacing: .12em; padding: 0 16px;
+    font-size: 16px; letter-spacing: .06em; padding: 0 16px;
   }
   .js .msg .wait, .js .msg .fallback { opacity: 0; }
-  .msg .fallback { display: block; margin-top: 6px; font-size: 13px; letter-spacing: .04em; pointer-events: none; }
+  .msg .fallback { display: block; margin-top: 8px; font-size: 14px; letter-spacing: 0; pointer-events: none; }
   .msg .fallback.show { pointer-events: auto; }
   .msg a { color: #8ab4f8; }
+
+  /* App 內建瀏覽器（IG、FB、LINE）的提示畫面：自動開啟外部瀏覽器沒成功時才出現，尚未分派 */
+  .gate { display: none; }
+  .gated { overflow: auto; }
+  .gated .stage, .gated .msg { display: none; }
+  .gated .gate {
+    --text: #f1f5fc; --sub: #b9c8e2; --accent: #a8c7fa; --line: rgba(168, 199, 250, .32);
+    display: block; box-sizing: border-box; width: 100%; max-width: 408px;
+    padding: calc(env(safe-area-inset-top, 0px) + 24px) 24px calc(env(safe-area-inset-bottom, 0px) + 24px);
+    color: var(--text); font-size: 16px; line-height: 1.6; text-align: center;
+  }
+  .gate img { display: block; width: 56px; height: 56px; margin: 0 auto 20px; padding: 5px; border-radius: 50%; background: #fff; }
+  .gate h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.35; font-weight: 700; text-wrap: balance; }
+  .gate p { margin: 0; color: var(--sub); }
+  .gate .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
+    width: 100%; min-height: 52px; margin-top: 24px; padding: 12px 16px;
+    border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text);
+    font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, opacity .15s ease;
+  }
+  .gate .btn.main { border-color: transparent; background: var(--accent); color: #0b1830; }
+  .gate .btn.main:active { background: var(--accent); opacity: .8; }
+  .gate .hint { margin-top: 16px; font-size: 14px; }
+  .gate .skip { margin-top: 8px; font-size: 14px; }
+  .gate .skip button {
+    min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--accent); font: inherit;
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation;
+  }
+  .gate :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  /* 跳轉進度：和 DELAY 同長，讓人知道還在進行 */
+  .bar { display: block; width: 120px; height: 3px; margin: 12px auto 0; border-radius: 2px; overflow: hidden; background: rgba(168, 199, 250, .2); }
+  .bar i { display: block; height: 100%; background: #a8c7fa; transform: scaleX(0); transform-origin: left; }
+  .js .msg .bar { opacity: 0; }
+  .go .msg .bar { opacity: 1; }
+  .go .msg .bar i { animation: fill 1.4s linear both; }
+  @keyframes fill { to { transform: scaleX(1); } }
 
   /* 進場：校徽放大淡入，同心圓由內向外依序展開 */
   .go .disc { animation: discIn .7s var(--ease) both; }
@@ -91,16 +138,26 @@
   @media (prefers-reduced-motion: reduce) {
     .go .disc, .go .ring, .go .wait, .fallback.show { animation: none; }
     .js .msg .wait, .js .msg .fallback.show { opacity: 1; }
+    .bar { display: none; }
   }
 </style>
 </head>
 <body>
+<main class="gate" id="gate">
+  <img src="logo.png" alt="國立臺灣科技大學校徽" width="420" height="420">
+  <h1>請用瀏覽器開啟問卷</h1>
+  <p>在這個 App 裡，可能無法登入 Google，或看不到圖片。</p>
+  <a class="btn main" id="open" href="#">用 Chrome 開啟</a>
+  <p class="hint" id="hint">按了沒反應？請點畫面角落的選單，選「在瀏覽器開啟」。</p>
+  <p class="skip"><button id="skip" type="button">仍要在這裡填寫</button></p>
+</main>
 <div class="stage" aria-hidden="true">
   <div class="ring r4"></div><div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div>
   <div class="disc"><img id="logo" src="logo.png" alt="" width="420" height="420" decoding="async"></div>
 </div>
 <div class="msg" role="status">
-  <span class="wait">正在前往問卷……</span>
+  <span class="wait">正在前往問卷</span>
+  <span class="bar" aria-hidden="true"><i></i></span>
   <span class="fallback" id="fallback">若沒有自動跳轉，請<a id="go" href="#">點此繼續</a>。</span>
   <noscript>請開啟瀏覽器的 JavaScript 功能後重新整理頁面。</noscript>
 </div>
@@ -116,8 +173,15 @@
     { id: "D", url: "https://forms.gle/DAraYYYtEK1yjEQN9" }
   ];
   var KEY = "survey_arm_v4";   // 表單改版需要重新分派時，把 v4 改成 v5
-  var DELAY = 2000;            // 動畫開始後多久跳轉（毫秒）；校徽解碼完成才開始計時
+  var DELAY = 1400;            // 動畫開始後多久跳轉（毫秒）；校徽解碼完成才開始計時
 
+  // IG、FB（含 Messenger）、Threads、LINE 的內建瀏覽器：登入與圖片可能有問題，直接改用外部瀏覽器開啟。
+  // 在 App 裡不分派，到了外部瀏覽器（或對方選擇留在這裡）才抽版本，避免同一人抽到兩個版本。
+  var ua = navigator.userAgent || "";
+  var inLine = /\bLine\//.test(ua);
+  var inApp = inLine || /Instagram|FBAN|FBAV|FB_IAB|Barcelona/.test(ua);
+
+  function run(direct) {
   var arm = null;
   // 同一瀏覽器重新整理或再次點連結時，維持原分派，避免同一人看到兩個版本
   try {
@@ -134,6 +198,17 @@
     }
     arm = ARMS[r % ARMS.length];   // 2^32 可被 4 整除，四版機率完全相等
     try { window.localStorage.setItem(KEY, arm.id); } catch (e) {}
+  }
+
+  if (direct) {
+    document.getElementById("go").href = arm.url;
+    window.location.replace(arm.url);
+    // 網路太慢還沒換頁時，才顯示備援連結
+    setTimeout(function () {
+      document.documentElement.classList.remove("direct");
+      document.getElementById("fallback").classList.add("show");
+    }, 8000);
+    return;
   }
 
   // 分派在頁面一開始就完成並記住；之後的動畫只影響呈現，不影響分派
@@ -165,6 +240,37 @@
   window.addEventListener("pageshow", function (ev) {
     if (ev.persisted) { left = false; showFallback(); }
   });
+  }
+
+  // go=1：剛從 App 轉出來，動畫已經看過，分派後直接進問卷
+  if (!inApp) { run(/[?&]go=1/.test(window.location.search)); return; }
+
+  var byId = function (id) { return document.getElementById(id); };
+  var page = window.location.origin + window.location.pathname;
+  var bare = page.replace(/^https?:\/\//, "") + "?go=1";
+  var isIOS = /iPhone|iPad|iPod/.test(ua);
+  // Android 叫出 Chrome；iPhone 不一定裝了 Chrome，改叫出內建的 Safari
+  var target = isIOS ? "x-safari-https://" + bare
+                     : "intent://" + bare + "#Intent;scheme=https;package=com.android.chrome;end";
+  byId("open").href = target;
+  byId("open").textContent = isIOS ? "用 Safari 開啟" : "用 Chrome 開啟";
+
+  // 播放原本的動畫，同時開啟外部瀏覽器；過了 WAIT 還在這裡，才顯示說明與按鈕
+  var WAIT = 2500;
+  document.body.classList.add("go");
+  var timer = setTimeout(function () { document.body.classList.add("gated"); }, WAIT);
+  // 已經切到外部瀏覽器：立刻收掉動畫，回到 App 時只看到靜止的說明
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && inApp && document.body.classList.contains("go")) { clearTimeout(timer); document.body.classList.add("gated"); }
+  });
+  byId("skip").onclick = function () { clearTimeout(timer); document.body.classList.remove("gated", "go"); inApp = false; run(); };
+
+  // LINE 支援用網址參數改在外部瀏覽器開啟；帶過一次仍留在 LINE，就和其他 App 用同一種方式
+  if (inLine && !/[?&]openExternalBrowser=1/.test(window.location.search)) {
+    window.location.replace(page + "?openExternalBrowser=1&go=1");
+  } else {
+    window.location.href = target;
+  }
 })();
 </script>
 </body>
