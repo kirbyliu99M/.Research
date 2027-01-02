@@ -1,6 +1,6 @@
 # 問卷隨機導向頁
 
-單一靜態頁（`index.html`），部署在 GitHub Pages，網址：<https://survey.kirby-fivesenses.com>。
+單一靜態頁（`index.html`），部署在 GitHub Pages，網址：<https://thesis-survey.kirby-fivesenses.com>。
 
 受試者只拿到一個網址；頁面在瀏覽器端把人隨機導到 4 份 Google 表單之一，讓不支援隨機分派的 Google 表單也能做分組。
 
@@ -25,7 +25,7 @@
 | `logo.png` | 頁面中央的校徽。 |
 | `og.png` | 連結預覽圖（1200×630，LINE／Messenger／Facebook 等使用）。 |
 | `favicon.ico`、`favicon-32.png`、`apple-touch-icon.png` | 分頁圖示。 |
-| `CNAME` | 自訂網域 `survey.kirby-fivesenses.com`（不要刪；GitHub 設定頁改網域時會自動改這個檔）。 |
+| `CNAME` | 自訂網域 `thesis-survey.kirby-fivesenses.com`（不要刪；GitHub 設定頁改網域時會自動改這個檔）。 |
 | `.nojekyll` | 讓 Pages 直接提供檔案、不經 Jekyll。 |
 
 ## 常用修改（都在 `index.html`）
@@ -38,7 +38,7 @@
 
 ## 網域與 HTTPS
 
-- DNS：`survey` 的 **CNAME** 指向 `kirbyliu99m.github.io`（網域在 Cloudflare，需設為 **DNS only**，不要開橘色雲朵）。
+- DNS：`thesis-survey` 的 **CNAME** 指向 `kirbyliu99m.github.io`（網域在 Cloudflare，需設為 **DNS only**，不要開橘色雲朵）。
 - Settings → Pages 已啟用 **Enforce HTTPS**。憑證由 GitHub 自動續期；若網域異動，需重新確認憑證。
 
 ## 上線／改版後的檢查
@@ -60,6 +60,6 @@
    - 要接新專案：換掉 `ARMS`、`KEY` 改版號（`v4`…）、更新 `<title>`、`og:` 標籤與 `og.png`，確認頁面文字與預覽圖沒有留下舊研究的名稱。
    - 不再使用：把頁面改成中性的「問卷已結束」說明頁（不導向任何表單），或直接刪除 repo。
 3. **同時存在多個專案時**：不要共用同一個網址分派；每個專案用獨立子網域，或在子資料夾放自己的 `index.html`（例如 `/<project>/index.html`），各自有自己的 `KEY`。
-4. **如果停用網域或刪除 repo**：先刪掉 DNS 的 `survey` CNAME 記錄。DNS 指向已不存在的 GitHub Pages 站點，會讓別人有機會接管這個子網域。
+4. **如果停用網域或刪除 repo**：先刪掉 DNS 的 `thesis-survey` CNAME 記錄。DNS 指向已不存在的 GitHub Pages 站點，會讓別人有機會接管這個子網域。
 5. **檢查公開內容**：repo 與歷史紀錄中不得出現研究文件、假設或受試者資料。
 6. 把撤下日期與原因記進研究紀錄（工作區進度檔）。
