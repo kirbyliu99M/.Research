@@ -80,33 +80,23 @@
     --text: #f1f5fc; --sub: #b9c8e2; --accent: #a8c7fa; --line: rgba(168, 199, 250, .32);
     display: block; box-sizing: border-box; width: 100%; max-width: 408px;
     padding: calc(env(safe-area-inset-top, 0px) + 24px) 24px calc(env(safe-area-inset-bottom, 0px) + 24px);
-    color: var(--text); font-size: 16px; line-height: 1.6;
+    color: var(--text); font-size: 16px; line-height: 1.6; text-align: center;
   }
-  .gate img { display: block; width: 56px; height: 56px; margin-bottom: 20px; padding: 5px; border-radius: 50%; background: #fff; }
+  .gate img { display: block; width: 56px; height: 56px; margin: 0 auto 20px; padding: 5px; border-radius: 50%; background: #fff; }
   .gate h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.35; font-weight: 700; text-wrap: balance; }
   .gate p { margin: 0; color: var(--sub); }
   .gate .btn {
     display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
-    width: 100%; min-height: 52px; margin-top: 12px; padding: 12px 16px;
+    width: 100%; min-height: 52px; margin-top: 24px; padding: 12px 16px;
     border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text);
     font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
     touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, opacity .15s ease;
   }
-  .gate .btn:active { background: rgba(168, 199, 250, .16); }
   .gate .btn.main { border-color: transparent; background: var(--accent); color: #0b1830; }
   .gate .btn.main:active { background: var(--accent); opacity: .8; }
-  .gate [hidden] { display: none; }
-  .gate .acts { margin: 24px 0; }
-  .gate h2 { margin: 0 0 12px; font-size: 16px; line-height: 1.5; }
-  .gate ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
-  .gate li { position: relative; min-height: 28px; margin-top: 12px; padding: 1px 0 0 40px; counter-increment: s; }
-  .gate li::before {
-    content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
-    background: rgba(168, 199, 250, .16); color: var(--accent); font-size: 14px; font-weight: 700; line-height: 28px; text-align: center;
-  }
-  .gate .dots { display: inline-block; vertical-align: -5px; width: 22px; height: 22px; }
-  .gate .url { margin-top: 12px; font-size: 14px; text-align: center; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
-  .gate .skip { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+  .gate .hint { margin-top: 16px; font-size: 14px; }
+  .gated:not(.counting) .gate .bar { visibility: hidden; }
+  .gate .skip { margin-top: 8px; font-size: 14px; }
   .gate .skip button {
     min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--accent); font: inherit;
     text-decoration: underline; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation;
@@ -116,7 +106,9 @@
   /* 跳轉進度：和 DELAY 同長，讓人知道還在進行 */
   .bar { display: block; width: 120px; height: 3px; margin: 12px auto 0; border-radius: 2px; overflow: hidden; background: rgba(168, 199, 250, .2); }
   .bar i { display: block; height: 100%; background: #a8c7fa; transform: scaleX(0); transform-origin: left; }
-  .go .bar i { animation: fill 1.4s linear both; }
+  .go .msg .bar i { animation: fill 1.4s linear both; }
+  .gate .bar { margin-top: 16px; }
+  .gated.counting .gate .bar i { animation: fill 5s linear both; }   /* 和 AUTO 同長 */
   @keyframes fill { to { transform: scaleX(1); } }
 
   /* 進場：校徽放大淡入，同心圓由內向外依序展開 */
@@ -147,18 +139,11 @@
 <main class="gate" id="gate">
   <img src="../logo.png" alt="國立臺灣科技大學校徽" width="420" height="420">
   <h1>請用瀏覽器開啟問卷</h1>
-  <p>在這個 App 裡，可能無法登入 Google，或看不到問卷圖片。</p>
-  <div class="acts">
-    <a class="btn main" id="chrome" href="#" hidden>用 Chrome 開啟</a>
-    <button class="btn" id="copy" type="button"><span id="copyText" aria-live="polite">複製問卷網址</span></button>
-    <p class="url" id="url"></p>
-  </div>
-  <h2 id="how">開啟方式</h2>
-  <ol>
-    <li>點畫面角落的選單 <svg class="dots" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="三個點"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></li>
-    <li>選「在瀏覽器開啟」或類似的選項</li>
-  </ol>
-  <p class="skip">若圖片沒有顯示，請勿在 App 裡作答。<br><button id="skip" type="button">無法切換，仍要在這裡填寫</button></p>
+  <p>在這個 App 裡，可能無法登入 Google，或看不到圖片。</p>
+  <a class="btn main" id="open" href="#">用 Chrome 開啟</a>
+  <span class="bar" aria-hidden="true"><i></i></span>
+  <p class="hint" id="hint">沒有跳轉？請點畫面角落的選單，選「在瀏覽器開啟」。</p>
+  <p class="skip"><button id="skip" type="button">仍要在這裡填寫</button></p>
 </main>
 <div class="stage" aria-hidden="true">
   <div class="ring r4"></div><div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div>
@@ -244,28 +229,23 @@
 
   var byId = function (id) { return document.getElementById(id); };
   var page = window.location.origin + window.location.pathname;
-  byId("url").textContent = page;
-  document.body.classList.add("gated");
+  var bare = page.replace(/^https?:\/\//, "");
+  var isIOS = /iPhone|iPad|iPod/.test(ua);
+  // Android 叫出 Chrome；iPhone 不一定裝了 Chrome，改叫出內建的 Safari
+  var label = isIOS ? "用 Safari 開啟" : "用 Chrome 開啟";
+  var target = isIOS ? "x-safari-https://" + bare
+                     : "intent://" + bare + "#Intent;scheme=https;package=com.android.chrome;end";
+  var AUTO = 5000;   // 停留多久自動嘗試開啟外部瀏覽器（毫秒）；改了要一併改 .counting 的動畫秒數
+  byId("open").href = target;
+  byId("open").textContent = label;
+  document.body.classList.add("gated", "counting");
 
-  // Android 可以直接叫出 Chrome；iOS 沒有可靠的做法，只提供選單說明與複製
-  if (/Android/.test(ua)) {
-    byId("chrome").href = "intent://" + page.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end";
-    byId("chrome").hidden = false;
-    byId("how").textContent = "如果沒有反應";
-  } else {
-    byId("copy").classList.add("main");
-  }
-  byId("copy").onclick = function () {
-    var done = function () { byId("copyText").textContent = "已複製，請貼到 Chrome 或 Safari"; };
-    var manual = function () {
-      var sel = window.getSelection(), range = document.createRange(), ok = false;
-      range.selectNodeContents(byId("url")); sel.removeAllRanges(); sel.addRange(range);
-      try { ok = document.execCommand("copy"); } catch (e) {}
-      if (ok) { done(); } else { byId("copyText").textContent = "無法自動複製，請長按下方網址"; }
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(page).then(done, manual); } else { manual(); }
-  };
-  byId("skip").onclick = function () { document.body.classList.remove("gated"); run(); };
+  var timer = setTimeout(function () { stop(); window.location.href = target; }, AUTO);
+  function stop() { clearTimeout(timer); document.body.classList.remove("counting"); }
+  byId("open").addEventListener("click", stop);
+  // 已經切到外部瀏覽器（此頁被蓋住）就取消自動開啟，避免重複開啟
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { stop(); } });
+  byId("skip").onclick = function () { stop(); document.body.classList.remove("gated"); run(); };
 
   // LINE 支援用這個參數改在外部瀏覽器開啟；帶過一次仍留在 LINE 就停在提示畫面，不重複跳
   if (inLine && !/[?&]openExternalBrowser=1/.test(window.location.search)) {
